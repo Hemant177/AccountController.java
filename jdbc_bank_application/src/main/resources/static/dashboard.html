@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SmartBank Dashboard</title>
+    <meta charset="UTF-8">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body{background:#f4f6f9;font-family:Segoe UI}
+        .navbar{background:#1f2937}
+        .navbar-brand{color:white;font-weight:bold}
+        .card{border-radius:15px;box-shadow:0 10px 25px rgba(0,0,0,.1)}
+        footer{background:#1f2937;color:white;padding:20px;text-align:center;margin-top:50px}
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg mb-4">
+    <div class="container">
+        <span class="navbar-brand">SmartBank Dashboard</span>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card p-4">
+                <h6>Create Account</h6>
+                <input id="name" class="form-control my-2" placeholder="Customer Name">
+                <input id="balance" type="number" class="form-control my-2" placeholder="Initial Balance">
+                <button class="btn btn-primary w-100" onclick="createAccount()">Create</button>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-4">
+                <h6>Deposit</h6>
+                <input id="did" class="form-control my-2" placeholder="Account ID">
+                <input id="damount" type="number" class="form-control my-2" placeholder="Amount">
+                <button class="btn btn-success w-100" onclick="deposit()">Deposit</button>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-4">
+                <h6>Withdraw</h6>
+                <input id="wid" class="form-control my-2" placeholder="Account ID">
+                <input id="wamount" type="number" class="form-control my-2" placeholder="Amount">
+                <button class="btn btn-danger w-100" onclick="withdraw()">Withdraw</button>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-4">
+                <h6>Delete Account</h6>
+                <input id="delid" class="form-control my-2" placeholder="Account ID">
+                <button class="btn btn-warning w-100" onclick="deleteAccount()">Delete</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card p-4 mt-5">
+        <div class="d-flex justify-content-between mb-3">
+            <h5>All Accounts</h5>
+            <button class="btn btn-dark" onclick="loadAccounts()">Refresh</button>
+        </div>
+        <table class="table table-hover">
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Balance</th></tr>
+            </thead>
+            <tbody id="accountTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<footer>
+    <p>© 2026 SmartBank Banking System. All Rights Reserved.</p>
+</footer>
+
+<script>
+    const api="http://localhost:8080/bank";
+
+    function createAccount(){
+     fetch(api+"/create",{
+       method:"POST",
+       headers:{"Content-Type":"application/json;charset=UTF-8"},
+       body:JSON.stringify({
+          name: document.getElementById("name").value,
+          balance: parseFloat(document.getElementById("balance").value)
+       })
+     })
+     .then(r=>r.text()).then(msg=>{alert(msg);loadAccounts();});
+    }
+
+    function deposit(){
+     fetch(api+"/"+did.value+"/deposit",{
+       method:"PUT",
+       headers:{"Content-Type":"application/json;charset=UTF-8"},
+       body:JSON.stringify({amount: parseFloat(damount.value)})
+     })
+     .then(r=>r.text()).then(msg=>{alert(msg);loadAccounts();});
+    }
+
+    function withdraw(){
+     fetch(api+"/"+wid.value+"/withdraw",{
+       method:"PUT",
+       headers:{"Content-Type":"application/json;charset=UTF-8"},
+       body:JSON.stringify({amount: parseFloat(wamount.value)})
+     })
+     .then(r=>r.text()).then(msg=>{alert(msg);loadAccounts();});
+    }
+
+    function deleteAccount(){
+     fetch(api+"/"+delid.value,{method:"DELETE"})
+     .then(r=>r.text()).then(msg=>{alert(msg);loadAccounts();});
+    }
+
+    function loadAccounts(){
+     fetch(api+"/all").then(r=>r.json()).then(data=>{
+      let rows="";
+      data.forEach(a=>{
+       rows+=`<tr><td>${a.id}</td><td>${a.name}</td><td>Rs. ${a.balance}</td></tr>`;
+      });
+      accountTable.innerHTML=rows;
+     });
+    }
+    loadAccounts();
+</script>
+
+</body>
+</html>
